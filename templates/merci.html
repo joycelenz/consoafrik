@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}ConsoAfrik — Merci !{% endblock %}
+
+{% block content %}
+<div class="merci-section" style="background: var(--vert-pale);">
+    <div class="merci-carte">
+        <div class="merci-icone">🎉</div>
+        <h1 style="font-family: 'Playfair Display', serif; color: var(--vert-fonce); font-size: 2rem; margin-bottom: 0.8rem;">Merci pour votre participation !</h1>
+        <p style="color: var(--texte-gris); font-size: 1.05rem; margin-bottom: 1.5rem; line-height: 1.7;">
+            Votre réponse a bien été enregistrée. Vous contribuez à une meilleure compréhension des habitudes alimentaires de notre communauté.
+        </p>
+        <div style="background: var(--or-pale); border-radius: 12px; padding: 1rem; margin-bottom: 1.5rem; border-left: 4px solid var(--or);">
+            <strong style="color: var(--or);">👥 {{ total }} personne{{ 's ont' if total != 1 else ' a' }} déjà participé !</strong>
+        </div>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;">
+            <a href="{{ url_for('analyses') }}" class="btn btn-vert">📊 Voir les analyses</a>
+            <a href="{{ url_for('index') }}" class="btn btn-or">🏠 Retour à l'accueil</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

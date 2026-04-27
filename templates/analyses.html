@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}ConsoAfrik — Analyses{% endblock %}
+
+{% block extra_css %}
+<style>
+    .grille-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    @media(max-width: 768px) { .grille-2 { grid-template-columns: 1fr; } }
+    .select-tranche { padding: 0.5rem 1rem; border: 2px solid var(--vert); border-radius: 8px; font-family: 'Nunito', sans-serif; font-weight: 600; color: var(--vert-fonce); background: white; cursor: pointer; }
+    .filtre-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="analyses-header">
+    <h1>📊 Analyses & Résultats</h1>
+    <p style="color: rgba(255,255,255,0.8); margin-top: 0.5rem;">Données collectées auprès de {{ total }} participant{{ 's' if total != 1 else '' }}</p>
+</div>
+
+{% if pas_de_donnees %}
+<div class="section">
+    <div class="container text-center">
+        <div style="background: white; border-radius: 20px; padding: 4rem 2rem; box-shadow: var(--ombre); max-width: 500px; margin: 0 auto;">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">📭</div>
+            <h2 style="font-family: 'Playfair Display', serif; color: var(--vert-fonce); margin-bottom: 1rem;">Pas encore de données</h2>
+            <p style="color: var(--texte-gris); margin-bottom: 2rem;">Aucune réponse n'a encore été soumise. Soyez le premier à participer !</p>
+            <a href="{{ url_for('enquete') }}" class="btn btn-vert">📝 Participer à l'enquête</a>
+        </div>
+    </div>
+</div>
+{% else %}
+
+<div class="section">
+    <div class="container">
+
+        <!-- STATISTIQUES RAPIDES -->
+        <div class="grille-4" style="margin-bottom: 2rem;">
+            <div class="stat-card">
+                <div class="nombre">{{ total }}</div>
+                <div class="label">Participants</div>
+            </div>
+            <div class="stat-card">
+                <div class="nombre">{{ "{:,}".format(budget_moyen).replace(",", " ") }}</div>
+                <div class="label">Budget moyen (FCFA/mois)</div>
+            </div>
+            <div class="stat-card">
+                <div class="nombre">{{ hommes }}</div>
+                <div class="label">Hommes</div>
+            </div>
+            <div class="stat-card">
+                <div class="nombre">{{ femmes }}</div>
+                <div class="label">Femmes</div>
+            </div>
+        </div>
+
+        <!-- GRAPHIQUES RANGÉE 1 -->
+        <div class="grille-2">
+
+            <!-- Top 10 produits global -->
+            <div class="chart-carte">
+                <h3>🏆 Produits les plus consommés</h3>
+                <canvas id="chartProduits" height="280"></canvas>
+            </div>
+
+            <!-- Répartition par sexe -->
+            <div class="chart-carte">
+                <h3>👥 Répartition par sexe</h3>
+                <canvas id="chartSexe" height="280"></canvas>
+            </div>
+        </div>
+
+        <!-- GRAPHIQUE PRODUITS PAR TRANCHE D'ÂGE -->
+        <div class="chart-carte" style="margin-top: 1.5rem;">
+            <div class="filtre-bar">
+                <h3>📊 Produits consommés par tranche d'âge</h3>
+                <select class="select-tranche" id="selectTranche" onchange="mettreAJourGrapheAge()">
+                    <option value="15-24 ans">15–24 ans</option>
+                    <option value="25-34 ans">25–34 ans</option>
+                    <option value="35-44 ans">35–44 ans</option>
+                    <option value="45-54 ans">45–54 ans</option>
+                    <option value="55 ans et plus">55 ans et plus</option>
+                </select>
+            </div>
+            <canvas id="chartAge" height="220"></canvas>
+        </div>
+
+        <!-- GRAPHIQUES RANGÉE 2 -->
+        <div class="grille-2" style="margin-top: 1.5rem;">
+
+            <!-- Répartition par tranche d'âge -->
+            <div class="chart-carte">
+                <h3>🎂 Répartition par tranche d'âge</h3>
+                <canvas id="chartAge2" height="260"></canvas>
+            </div>
+
+            <!-- Budgets -->
+            <div class="chart-carte">
+                <h3>💰 Fourchette de budgets (FCFA/mois)</h3>
+                <canvas id="chartBudgets" height="260"></canvas>
+            </div>
+        </div>
+
+        <!-- SIMULATEUR DE RECOMMANDATION -->
+        <div class="chart-carte" style="margin-top: 1.5rem; border-top: 4px solid var(--or);">
+            <h3>🔮 Simulateur — Évaluez votre budget</h3>
+            <p style="color: var(--texte-gris); font-size: 0.95rem; margin-bottom: 1.5rem;">
+                Entrez votre budget pour obtenir une recommandation personnalisée sur la qualité de votre alimentation.
+            </p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 1rem; align-items: end; flex-wrap: wrap;">
+                <div class="form-group" style="margin: 0;">
+                    <label>Budget (FCFA)</label>
+                    <input type="number" id="sim-budget" placeholder="Ex: 50000" min="0">
+                </div>
+                <div class="form-group" style="margin: 0;">
+                    <label>Fréquence</label>
+                    <select id="sim-frequence">
+                        <option value="mensuel">Mensuel</option>
+                        <option value="hebdomadaire">Hebdomadaire</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin: 0;">
+                    <label>Personnes au foyer</label>
+                    <input type="number" id="sim-foyer" value="1" min="1" max="20">
+                </div>
+                <button class="btn btn-or" onclick="simulerBudget()">Analyser</button>
+            </div>
+            <div id="resultat-sim" class="hidden" style="margin-top: 1.5rem;"></div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Données JSON pour JS -->
+<script>
+    const topGlobal = {{ top_global|safe }};
+    const topParAge = {{ top_par_age|safe }};
+    const repartitionAge = {{ repartition_age|safe }};
+    const budgetMoyen = {{ budget_moyen }};
+    const budgetMax = {{ budget_max }};
+    const budgetMin = {{ budget_min }};
+    const hommes = {{ hommes }};
+    const femmes = {{ femmes }};
+</script>
+
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/analyses.js') }}"></script>
+{% endblock %}

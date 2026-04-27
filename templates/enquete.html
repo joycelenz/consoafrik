@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}ConsoAfrik — Enquête{% endblock %}
+
+{% block content %}
+<div style="background: linear-gradient(135deg, var(--vert-fonce), var(--vert)); padding: 3rem 2rem; text-align: center; color: white;">
+    <h1 style="font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 2.8rem);">📝 Enquête de consommation</h1>
+    <p style="color: rgba(255,255,255,0.8); margin-top: 0.5rem;">Remplissez le formulaire en 3 étapes simples</p>
+</div>
+
+<div class="form-section">
+
+    <!-- BARRE D'ÉTAPES -->
+    <div class="etape-barre">
+        <div class="etape active" id="etape-1">
+            <div class="etape-num">1</div>
+            <span class="etape-label">Profil</span>
+        </div>
+        <div class="etape-ligne"></div>
+        <div class="etape" id="etape-2">
+            <div class="etape-num">2</div>
+            <span class="etape-label">Budget</span>
+        </div>
+        <div class="etape-ligne"></div>
+        <div class="etape" id="etape-3">
+            <div class="etape-num">3</div>
+            <span class="etape-label">Achats</span>
+        </div>
+    </div>
+
+    <form action="{{ url_for('soumettre') }}" method="POST" id="formEnquete">
+
+        <!-- ÉTAPE 1 : PROFIL -->
+        <div class="bloc-form actif" id="bloc-1">
+            <div class="bloc-titre">
+                <div class="bloc-titre-icone">👤</div>
+                <h3>Votre profil</h3>
+            </div>
+            <div class="form-group">
+                <label for="nom">Prénom (optionnel)</label>
+                <input type="text" id="nom" name="nom" placeholder="Votre prénom...">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="age">Âge <span class="requis">*</span></label>
+                    <input type="number" id="age" name="age" min="15" max="99" placeholder="Ex: 28" required>
+                </div>
+                <div class="form-group">
+                    <label for="sexe">Sexe <span class="requis">*</span></label>
+                    <select id="sexe" name="sexe" required>
+                        <option value="">-- Choisir --</option>
+                        <option value="Homme">Homme</option>
+                        <option value="Femme">Femme</option>
+                        <option value="Autre">Autre</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="ville">Ville / Localité <span class="requis">*</span></label>
+                    <input type="text" id="ville" name="ville" placeholder="Ex: Yaoundé, Douala..." required>
+                </div>
+                <div class="form-group">
+                    <label for="taille_foyer">Nombre de personnes au foyer <span class="requis">*</span></label>
+                    <input type="number" id="taille_foyer" name="taille_foyer" min="1" max="20" placeholder="Ex: 4" required>
+                </div>
+            </div>
+            <div class="form-nav">
+                <span></span>
+                <button type="button" class="btn btn-vert" onclick="allerEtape(2)">Suivant →</button>
+            </div>
+        </div>
+
+        <!-- ÉTAPE 2 : BUDGET -->
+        <div class="bloc-form" id="bloc-2">
+            <div class="bloc-titre">
+                <div class="bloc-titre-icone">💰</div>
+                <h3>Votre budget alimentaire</h3>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="budget">Montant alloué (FCFA) <span class="requis">*</span></label>
+                    <input type="number" id="budget" name="budget" min="0" placeholder="Ex: 50000" required>
+                </div>
+                <div class="form-group">
+                    <label for="frequence_budget">Fréquence <span class="requis">*</span></label>
+                    <select id="frequence_budget" name="frequence_budget" required>
+                        <option value="">-- Choisir --</option>
+                        <option value="hebdomadaire">Hebdomadaire (par semaine)</option>
+                        <option value="mensuel">Mensuel (par mois)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Recommandation en temps réel -->
+            <div id="recommandation-live" class="hidden">
+                <div class="recommandation-carte" id="reco-carte">
+                    <strong id="reco-niveau"></strong>
+                    <p id="reco-conseil" style="margin-top: 0.5rem; font-size: 0.9rem;"></p>
+                    <p style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--texte-gris);">
+                        Budget par personne : <strong id="reco-bpp"></strong> FCFA/mois
+                    </p>
+                </div>
+            </div>
+
+            <div class="form-nav">
+                <button type="button" class="btn btn-blanc" style="background: #eee; color: var(--texte);" onclick="allerEtape(1)">← Retour</button>
+                <button type="button" class="btn btn-vert" onclick="allerEtape(3)">Suivant →</button>
+            </div>
+        </div>
+
+        <!-- ÉTAPE 3 : ACHATS -->
+        <div class="bloc-form" id="bloc-3">
+            <div class="bloc-titre">
+                <div class="bloc-titre-icone">🛒</div>
+                <h3>Vos achats du marché</h3>
+            </div>
+
+            <p style="font-size: 0.9rem; color: var(--texte-gris); margin-bottom: 1.2rem;">
+                Sélectionnez les produits que vous achetez habituellement, puis renseignez les quantités et prix.
+            </p>
+
+            <!-- Produits prédéfinis par catégorie -->
+            {% for categorie, liste in produits.items() %}
+            <div class="categorie-titre">🏷️ {{ categorie }}</div>
+            <div class="produits-grille">
+                {% for produit in liste %}
+                <div>
+                    <input type="checkbox" class="produit-check" id="p_{{ produit|replace(' ', '_') }}" value="{{ produit }}" onchange="toggleProduit('{{ produit }}', this.checked)">
+                    <label class="produit-label" for="p_{{ produit|replace(' ', '_') }}">{{ produit }}</label>
+                </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+
+            <!-- Champ libre pour produits non listés -->
+            <div style="margin-top: 1.5rem; padding: 1rem; background: var(--or-pale); border-radius: 12px; border: 1px dashed var(--or);">
+                <p style="font-weight: 600; color: var(--or); margin-bottom: 0.8rem;">➕ Ajouter un produit non listé</p>
+                <div style="display: flex; gap: 0.5rem;">
+                    <input type="text" id="produit-libre" placeholder="Nom du produit..." style="flex: 1;">
+                    <button type="button" class="btn btn-or btn-sm" onclick="ajouterProduitLibre()">Ajouter</button>
+                </div>
+            </div>
+
+            <!-- Tableau des achats sélectionnés -->
+            <div id="achats-container" style="margin-top: 1.5rem;">
+                <h4 style="color: var(--vert-fonce); margin-bottom: 0.8rem;">🧾 Détails de vos achats</h4>
+                <p id="msg-vide" style="color: var(--texte-gris); font-size: 0.9rem; font-style: italic;">Aucun produit sélectionné pour l'instant.</p>
+                <div id="liste-achats"></div>
+            </div>
+
+            <div class="form-nav" style="margin-top: 2rem;">
+                <button type="button" class="btn btn-blanc" style="background: #eee; color: var(--texte);" onclick="allerEtape(2)">← Retour</button>
+                <button type="submit" class="btn btn-or btn-lg" id="btn-soumettre">
+                    ✅ Soumettre l'enquête
+                </button>
+            </div>
+        </div>
+
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/enquete.js') }}"></script>
+{% endblock %}

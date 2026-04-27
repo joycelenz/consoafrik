@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}ConsoAfrik — Accueil{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-cercle"></div>
+    <div class="hero-cercle"></div>
+    <div class="hero-content">
+        <div class="hero-badge">🌍 Enquête Alimentaire Africaine</div>
+        <h1><span>ConsoAfrik</span></h1>
+        <p class="hero-slogan">Améliorez votre consommation, suivez votre alimentation.</p>
+        <p class="hero-desc">
+            Participez à notre enquête sur les habitudes alimentaires et de consommation.
+            Vos données nous aident à mieux comprendre les besoins nutritionnels de notre communauté.
+        </p>
+        <div class="hero-stat">
+            <span>👥</span>
+            <span><strong>{{ total }}</strong> personne{{ 's' if total != 1 else '' }} ont déjà participé</span>
+        </div>
+        <div class="btn-group">
+            <a href="{{ url_for('enquete') }}" class="btn btn-or btn-lg">
+                📝 Participer à l'enquête
+            </a>
+            <a href="{{ url_for('analyses') }}" class="btn btn-blanc btn-lg">
+                📊 Voir les analyses
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- FONCTIONNALITÉS -->
+<section class="section motif-bg">
+    <div class="container">
+        <h2 class="section-titre">Comment ça fonctionne ?</h2>
+        <div class="ligne-or"></div>
+        <p class="section-sous-titre">Simple, rapide et utile pour toute la communauté</p>
+        <div class="grille-3">
+            <div class="carte">
+                <div class="carte-icone bg-vert">📝</div>
+                <h3>1. Remplissez l'enquête</h3>
+                <p>Renseignez votre profil, votre budget alimentaire et la liste de vos achats du marché en quelques étapes simples.</p>
+            </div>
+            <div class="carte">
+                <div class="carte-icone bg-or">📊</div>
+                <h3>2. Nous analysons</h3>
+                <p>Notre application traite automatiquement toutes les données pour identifier les tendances de consommation par tranche d'âge.</p>
+            </div>
+            <div class="carte">
+                <div class="carte-icone bg-vert">💡</div>
+                <h3>3. Recevez des conseils</h3>
+                <p>Obtenez des recommandations personnalisées sur votre budget alimentaire et comment améliorer la qualité de votre alimentation.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- STATISTIQUES -->
+<section class="section" style="background: white; padding: 4rem 2rem;">
+    <div class="container">
+        <h2 class="section-titre">Pourquoi participer ?</h2>
+        <div class="ligne-or"></div>
+        <p class="section-sous-titre">Votre participation contribue à une meilleure compréhension collective</p>
+        <div class="grille-4">
+            <div class="stat-card">
+                <div class="nombre">🌿</div>
+                <div class="label">Alimentation équilibrée</div>
+            </div>
+            <div class="stat-card">
+                <div class="nombre">📈</div>
+                <div class="label">Analyse des tendances</div>
+            </div>
+            <div class="stat-card">
+                <div class="nombre">💰</div>
+                <div class="label">Gestion du budget</div>
+            </div>
+            <div class="stat-card">
+                <div class="nombre">🤝</div>
+                <div class="label">Entraide communautaire</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="section-cta">
+    <div class="container" style="position: relative; z-index: 1;">
+        <h2>Prêt(e) à contribuer ?</h2>
+        <p>L'enquête ne prend que 5 minutes. Votre participation est précieuse !</p>
+        <a href="{{ url_for('enquete') }}" class="btn btn-or btn-lg">
+            Commencer l'enquête →
+        </a>
+    </div>
+</section>
+
+{% endblock %}

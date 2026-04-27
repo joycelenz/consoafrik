@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}ConsoAfrik — Erreur{% endblock %}
+{% block content %}
+<div class="merci-section">
+    <div class="merci-carte">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">⚠️</div>
+        <h1 style="font-family: 'Playfair Display', serif; color: #e53935; margin-bottom: 1rem;">Une erreur s'est produite</h1>
+        <p style="color: var(--texte-gris); margin-bottom: 1.5rem;">{{ message }}</p>
+        <a href="{{ url_for('enquete') }}" class="btn btn-vert">← Retour au formulaire</a>
+    </div>
+</div>
+{% endblock %}

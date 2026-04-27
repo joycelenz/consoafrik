@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ConsoAfrik{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="nav-brand">
+                <span class="brand-icon">🌿</span>
+                <span class="brand-text">ConsoAfrik</span>
+            </a>
+            <button class="nav-toggle" id="navToggle">☰</button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">Accueil</a></li>
+                <li><a href="{{ url_for('enquete') }}" class="nav-link {% if request.endpoint == 'enquete' %}active{% endif %}">Enquête</a></li>
+                <li><a href="{{ url_for('analyses') }}" class="nav-link {% if request.endpoint == 'analyses' %}active{% endif %}">Analyses</a></li>
+                <li><a href="{{ url_for('apropos') }}" class="nav-link {% if request.endpoint == 'apropos' %}active{% endif %}">À propos</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- CONTENU -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <span class="brand-icon">🌿</span>
+                <span class="brand-text">ConsoAfrik</span>
+                <p>Améliorez votre consommation, suivez votre alimentation.</p>
+            </div>
+            <div class="footer-links">
+                <a href="{{ url_for('index') }}">Accueil</a>
+                <a href="{{ url_for('enquete') }}">Enquête</a>
+                <a href="{{ url_for('analyses') }}">Analyses</a>
+                <a href="{{ url_for('apropos') }}">À propos</a>
+            </div>
+            <div class="footer-copy">
+                <p>© 2024 ConsoAfrik — Projet INF232</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
